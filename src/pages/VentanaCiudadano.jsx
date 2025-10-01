@@ -1,9 +1,12 @@
 import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/ventana_ciudadano.css"; // Importa tu CSS
+
 export default function VentanaCiudadano() {
+  const navigate = useNavigate();
+
   const volverAlInicio = () => {
-    alert("Navegando al inicio...");
-    // window.location.href = 'index.html';
+    navigate("/"); // Navega a la página principal sin recargar
   };
 
   const actualizarEstadisticasCiudadano = () => {
@@ -88,10 +91,8 @@ export default function VentanaCiudadano() {
       description:
         "Explora las zonas de recolección, puntos ecológicos y rutas disponibles",
       features: [
-        { icon: "fas fa-check", text: "Mapa interactivo" },
-        { icon: "fas fa-check", text: "Puntos de reciclaje" },
-        { icon: "fas fa-check", text: "Horarios de servicio" },
-        { icon: "fas fa-check", text: "Ubicación de contenedores" },
+        { icon: "fas fa-check", text: "Mapa principal", link: "/MapaPrincipal" },
+        { icon: "fas fa-check", text: "Mapa de solicitudes", link: "/map-solicitudes" },
       ],
     },
     {
@@ -141,8 +142,7 @@ export default function VentanaCiudadano() {
       <div className="citizen-dashboard">
         {/* Botón Volver */}
         <button className="volver-btn" onClick={volverAlInicio}>
-          <span className="volver-icon">←</span>
-          Volver
+          <span className="volver-icon">←</span> Volver
         </button>
 
         {/* Header */}
@@ -161,12 +161,10 @@ export default function VentanaCiudadano() {
             <button
               className="logout-btn"
               onClick={() => {
-                // Aquí hice el cambio
-                window.location.href = "/"; // Redirige al inicio
+                navigate("/"); // Navega a inicio sin recargar la página
               }}
             >
-              <i className="fas fa-sign-out-alt"></i>
-              Cerrar Sesión
+              <i className="fas fa-sign-out-alt"></i> Cerrar Sesión
             </button>
           </div>
         </header>
@@ -217,7 +215,20 @@ export default function VentanaCiudadano() {
                           className={`status-indicator ${feature.statusClass}`}
                         ></span>
                       )}
-                      {feature.text}
+                      {/* Si feature.link existe, hacemos un link navegable */}
+                      {feature.link ? (
+                        <span
+                          style={{ cursor: "pointer", color: "#007bff" }}
+                          onClick={(e) => {
+                            e.stopPropagation(); // evitar que dispare handleCardClick
+                            navigate(feature.link);
+                          }}
+                        >
+                          {feature.text}
+                        </span>
+                      ) : (
+                        feature.text
+                      )}
                     </li>
                   ))}
                 </ul>
